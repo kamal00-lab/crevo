@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crevo — مواقع حسب الطلب</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --accent: #7c5cfc;
+    --accent2: #c084fc;
+    --text: #f0eeff;
+    --muted: #8b87a8;
+    --border: #2a2a3a;
+    --wa: #25D366;
+    --gm: #EA4335;
+    --radius: 16px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(124,92,252,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 26px; font-weight: 700;
+    background: linear-gradient(135deg, #7c5cfc, #c084fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .nav-badge {
+    font-size: 13px; color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 20px;
+  }
+
+  .hero {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 90px 24px 60px;
+  }
+
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 13px; font-weight: 500;
+    color: var(--accent2);
+    letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid rgba(192,132,252,0.3);
+    padding: 6px 18px; border-radius: 20px;
+    margin-bottom: 28px;
+  }
+
+  .hero h1 {
+    font-size: clamp(42px, 8vw, 80px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, #7c5cfc 0%, #c084fc 50%, #f0abfc 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    font-size: 18px; color: var(--muted);
+    max-width: 480px; margin: 0 auto 40px;
+    line-height: 1.7;
+  }
+
+  .hero-cta {
+    display: inline-block;
+    background: linear-gradient(135deg, #7c5cfc, #c084fc);
+    color: #fff; font-size: 16px; font-weight: 600;
+    padding: 16px 40px; border-radius: 50px;
+    text-decoration: none;
+    box-shadow: 0 8px 32px rgba(124,92,252,0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .hero-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(124,92,252,0.5); }
+
+  .services {
+    position: relative; z-index: 1;
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    padding: 0 24px 80px;
+  }
+
+  .service-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14px; font-weight: 500;
+  }
+
+  .service-chip .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+  }
+
+  section {
+    position: relative; z-index: 1;
+    max-width: 780px; margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  .section-title {
+    font-size: 13px; font-weight: 600;
+    color: var(--accent2); letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 32px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-title::after {
+    content: ''; flex: 1;
+    height: 1px; background: var(--border);
+  }
+
+  .form-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  .form-group {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 13px; font-weight: 600;
+    color: var(--muted); letter-spacing: 0.5px;
+  }
+
+  input, select, textarea {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 15px;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    direction: rtl;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,92,252,0.15);
+  }
+
+  select option { background: var(--surface); }
+  textarea { resize: vertical; min-height: 110px; }
+
+  .check-group {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .check-item {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .check-item:hover { border-color: var(--accent); }
+
+  .check-item input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .check-item label {
+    font-size: 14px; color: var(--text); font-weight: 500;
+    cursor: pointer;
+    margin: 0;
+  }
+
+  .dynamic-section {
+    grid-column: 1 / -1;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    background: rgba(124,92,252,0.06);
+    border: 1px dashed rgba(124,92,252,0.3);
+    border-radius: 12px;
+    padding: 20px;
+    animation: slideIn 0.35s ease;
+  }
+
+  .dynamic-section.show { display: flex; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .dynamic-title {
+    font-size: 14px; font-weight: 700;
+    color: var(--accent2);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .send-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .btn-wa, .btn-gm {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 15px 24px;
+    border: none; border-radius: 12px;
+    font-family: 'Tajawal', sans-serif;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s, opacity 0.15s;
+  }
+
+  .btn-wa { background: var(--wa); color: #fff; }
+  .btn-gm { background: var(--gm); color: #fff; }
+  .btn-wa:hover, .btn-gm:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  .btn-wa svg, .btn-gm svg { width: 22px; height: 22px; flex-shrink: 0; }
+
+  .qr-wrapper {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px;
+    display: flex; gap: 40px; align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .qr-tabs {
+    display: flex; gap: 8px; margin-bottom: 24px;
+  }
+
+  .qr-tab {
+    padding: 8px 18px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Tajawal', sans-serif;
+    font-size: 14px; font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .qr-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .qr-display {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    display: inline-block;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  #qrcode canvas, #qrcode img { display: block; }
+
+  .qr-info { flex: 1; min-width: 220px; }
+  .qr-info h3 {
+    font-size: 22px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .qr-info p {
+    color: var(--muted); font-size: 15px; line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .qr-link {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 600;
+    color: var(--accent2);
+    border: 1px solid rgba(192,132,252,0.3);
+    padding: 10px 18px; border-radius: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+    cursor: pointer; background: transparent;
+    font-family: 'Tajawal', sans-serif;
+  }
+  .qr-link:hover { background: rgba(192,132,252,0.08); }
+
+  footer {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 32px 24px;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 14px;
+  }
+
+  footer span {
+    background: linear-gradient(135deg, #7c5cfc, #c084fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-weight: 700;
+  }
+
+  #toast {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--card);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 14px 28px; border-radius: 40px;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+    z-index: 999; white-space: nowrap;
+    max-width: 90vw; text-align: center;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    nav { padding: 14px 20px; }
+    .hero { padding: 60px 20px 40px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .send-buttons { grid-template-columns: 1fr; }
+    .form-card { padding: 24px; }
+    .qr-wrapper { flex-direction: column; align-items: flex-start; padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Crevo</div>
+  <div class="nav-badge">مواقع حسب الطلب ✦</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">✦ خدمة احترافية</div>
+  <h1>موقعك<br><span>يبدأ من هنا</span></h1>
+  <p>نصمم لك موقعاً يعكس هويتك ويجذب عملاءك — بسرعة، بجودة، وحسب طلبك تماماً.</p>
+  <a href="#order" class="hero-cta">اطلب موقعك الآن ←</a>
+</div>
+
+<div class="services">
+  <div class="service-chip"><span class="dot"></span>مطاعم ومقاهي</div>
+  <div class="service-chip"><span class="dot"></span>متاجر إلكترونية</div>
+  <div class="service-chip"><span class="dot"></span>عيادات وصحة</div>
+  <div class="service-chip"><span class="dot"></span>صالونات وتجميل</div>
+  <div class="service-chip"><span class="dot"></span>عقارات</div>
+  <div class="service-chip"><span class="dot"></span>مواقع شخصية</div>
+</div>
+
+<section id="order">
+  <div class="section-title">استمارة الطلب</div>
+  <div class="form-card">
+    <div class="form-grid">
+
+      <div class="form-group">
+        <label>الاسم الكامل</label>
+        <input type="text" id="f-name" placeholder="مثال: أحمد بن علي">
+      </div>
+
+      <div class="form-group">
+        <label>رقم الهاتف / واتساب</label>
+        <input type="tel" id="f-phone" placeholder="+213XXXXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label>البريد الإلكتروني</label>
+        <input type="email" id="f-email" placeholder="example@gmail.com">
+      </div>
+
+      <div class="form-group">
+        <label>مجال النشاط</label>
+        <select id="f-activity" onchange="updateDynamicFields()">
+          <option value="">-- اختر مجال النشاط --</option>
+          <option value="مطعم">مطعم / مقهى</option>
+          <option value="عيادة">عيادة / مركز صحي</option>
+          <option value="صالون">صالون / مركز تجميل</option>
+          <option value="متجر">متجر إلكتروني</option>
+          <option value="عقارات">عقارات</option>
+          <option value="شركة">شركة / مؤسسة عامة</option>
+          <option value="شخصي">موقع شخصي / Portfolio</option>
+          <option value="تعليم">مركز تعليمي / دورات</option>
+          <option value="أخرى">نشاط آخر</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>نوع الموقع المطلوب</label>
+        <select id="f-type">
+          <option value="">-- اختر النوع --</option>
+          <option>موقع تعريفي</option>
+          <option>متجر إلكتروني (بيع وشراء)</option>
+          <option>صفحة هبوط (Landing Page)</option>
+          <option>لوحة تحكم (Dashboard)</option>
+          <option>حجز مواعيد Online</option>
+          <option>مدونة</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>الميزانية التقريبية</label>
+        <select id="f-budget">
+          <option value="">-- اختر الميزانية --</option>
+          <option>5,000 – 15,000 دج</option>
+          <option>15,000 – 30,000 دج</option>
+          <option>30,000 – 60,000 دج</option>
+          <option>60,000 دج فأكثر</option>
+          <option>للنقاش</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>مدة التسليم المطلوبة</label>
+        <select id="f-time">
+          <option value="">-- اختر المدة --</option>
+          <option>أسرع ما يمكن (عاجل)</option>
+          <option>خلال أسبوع</option>
+          <option>خلال أسبوعين</option>
+          <option>شهر فأكثر</option>
+        </select>
+      </div>
+
+      <div class="dynamic-section" id="dyn-مطعم">
+        <div class="dynamic-title">🍽 تفاصيل خاصة بالمطاعم والمقاهي</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-menu"><label for="d-menu">قائمة طعام (Menu) رقمية تفاعلية</label></div>
+          <div class="check-item"><input type="checkbox" id="d-order"><label for="d-order">إمكانية الطلب أونلاين</label></div>
+          <div class="check-item"><input type="checkbox" id="d-reserve"><label for="d-reserve">نظام حجز طاولات</label></div>
+          <div class="check-item"><input type="checkbox" id="d-gallery-food"><label for="d-gallery-food">معرض صور للأطباق</label></div>
+          <div class="check-item"><input type="checkbox" id="d-delivery"><label for="d-delivery">عرض مناطق التوصيل</label></div>
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-عيادة">
+        <div class="dynamic-title">🏥 تفاصيل خاصة بالعيادات والمراكز الصحية</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-appointment"><label for="d-appointment">حجز مواعيد أونلاين</label></div>
+          <div class="check-item"><input type="checkbox" id="d-doctors"><label for="d-doctors">صفحة تعريف بالأطباء/الفريق</label></div>
+          <div class="check-item"><input type="checkbox" id="d-services-list"><label for="d-services-list">قائمة الخدمات الطبية والأسعار</label></div>
+          <div class="check-item"><input type="checkbox" id="d-emergency"><label for="d-emergency">رقم طوارئ بارز</label></div>
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-صالون">
+        <div class="dynamic-title">💇 تفاصيل خاصة بالصالونات ومراكز التجميل</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-salon-booking"><label for="d-salon-booking">نظام حجز مواعيد</label></div>
+          <div class="check-item"><input type="checkbox" id="d-price-list"><label for="d-price-list">قائمة أسعار الخدمات</label></div>
+          <div class="check-item"><input type="checkbox" id="d-before-after"><label for="d-before-after">معرض قبل/بعد</label></div>
+          <div class="check-item"><input type="checkbox" id="d-team-salon"><label for="d-team-salon">صفحة تعريف بالفريق</label></div>
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-متجر">
+        <div class="dynamic-title">🛒 تفاصيل خاصة بالمتجر الإلكتروني</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-cod"><label for="d-cod">الدفع عند الاستلام</label></div>
+          <div class="check-item"><input type="checkbox" id="d-cart"><label for="d-cart">سلة شراء وتتبع طلبات</label></div>
+          <div class="check-item"><input type="checkbox" id="d-stock"><label for="d-stock">إدارة المخزون</label></div>
+        </div>
+        <div class="form-group">
+          <label>عدد المنتجات التقريبي</label>
+          <input type="text" id="d-product-count" placeholder="مثال: 50 منتج">
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-عقارات">
+        <div class="dynamic-title">🏠 تفاصيل خاصة بالعقارات</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-listings"><label for="d-listings">قائمة عقارات مع صور وأسعار</label></div>
+          <div class="check-item"><input type="checkbox" id="d-map"><label for="d-map">خريطة لمواقع العقارات</label></div>
+          <div class="check-item"><input type="checkbox" id="d-filter"><label for="d-filter">فلترة حسب السعر/المساحة/المنطقة</label></div>
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-شركة">
+        <div class="dynamic-title">🏢 تفاصيل خاصة بالشركات والمؤسسات</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-about"><label for="d-about">صفحة من نحن مفصلة</label></div>
+          <div class="check-item"><input type="checkbox" id="d-services-corp"><label for="d-services-corp">صفحة خدمات/مشاريع</label></div>
+          <div class="check-item"><input type="checkbox" id="d-clients"><label for="d-clients">شعارات شركاء/عملاء</label></div>
+          <div class="check-item"><input type="checkbox" id="d-contact-form"><label for="d-contact-form">نموذج تواصل واستفسار</label></div>
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-شخصي">
+        <div class="dynamic-title">👤 تفاصيل خاصة بالموقع الشخصي</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-cv"><label for="d-cv">سيرة ذاتية قابلة للتحميل (CV)</label></div>
+          <div class="check-item"><input type="checkbox" id="d-portfolio"><label for="d-portfolio">معرض أعمال (Portfolio)</label></div>
+          <div class="check-item"><input type="checkbox" id="d-blog-personal"><label for="d-blog-personal">مدونة شخصية</label></div>
+          <div class="check-item"><input type="checkbox" id="d-social"><label for="d-social">روابط شبكات اجتماعية بارزة</label></div>
+        </div>
+      </div>
+
+      <div class="dynamic-section" id="dyn-تعليم">
+        <div class="dynamic-title">🎓 تفاصيل خاصة بالمراكز التعليمية</div>
+        <div class="check-group">
+          <div class="check-item"><input type="checkbox" id="d-courses"><label for="d-courses">قائمة دورات/برامج تعليمية</label></div>
+          <div class="check-item"><input type="checkbox" id="d-enroll"><label for="d-enroll">تسجيل أونلاين</label></div>
+          <div class="check-item"><input type="checkbox" id="d-instructors"><label for="d-instructors">صفحة تعريف بالمدرّسين</label></div>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>وصف الموقع ومتطلباتك الإضافية</label>
+        <textarea id="f-desc" placeholder="اشرح أي تفاصيل أخرى: عدد الصفحات، الألوان المفضلة، مرجع لمواقع أعجبتك..."></textarea>
+      </div>
+
+    </div>
+
+    <div class="send-buttons">
+      <button class="btn-wa" onclick="sendWhatsApp()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.126.554 4.121 1.524 5.856L0 24l6.335-1.508A11.934 11.934 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.79 9.79 0 01-5.031-1.389l-.361-.214-3.741.981.999-3.648-.235-.374A9.786 9.786 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182c5.43 0 9.818 4.388 9.818 9.818 0 5.43-4.388 9.818-9.818 9.818z"/></svg>
+        إرسال عبر واتساب
+      </button>
+      <button class="btn-gm" onclick="sendGmail()">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 010 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z"/></svg>
+        إرسال عبر Gmail
+      </button>
+    </div>
+  </div>
+</section>
+
+<section id="qr">
+  <div class="section-title">كود QR للتواصل</div>
+  <div class="qr-wrapper">
+    <div>
+      <div class="qr-tabs">
+        <button class="qr-tab active" onclick="switchQR('wa', this)">واتساب</button>
+        <button class="qr-tab" onclick="switchQR('gm', this)">Gmail</button>
+      </div>
+      <div class="qr-display">
+        <div id="qrcode"></div>
+      </div>
+    </div>
+    <div class="qr-info">
+      <h3>تواصل بسهولة</h3>
+      <p>امسح كود QR بكاميرا هاتفك للتواصل المباشر مع Crevo — بدون بحث أو كتابة.</p>
+      <button class="qr-link" onclick="downloadQR()">
+        ⬇ تحميل الكود
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  صُنع بـ ♥ بواسطة <span>Crevo</span> — جميع الحقوق محفوظة &copy; 2025
+</footer>
+
+<div id="toast">✓ تم الإرسال بنجاح!</div>
+
+<script>
+const WA_NUMBER = '213799426700';
+const GM_EMAIL  = 'designercrevo@gmail.com';
+
+let currentQR = 'wa';
+
+const ACTIVITIES = ['مطعم', 'عيادة', 'صالون', 'متجر', 'عقارات', 'شركة', 'شخصي', 'تعليم'];
+
+const DYNAMIC_FIELDS = {
+  'مطعم':   { 'd-menu': 'قائمة طعام رقمية', 'd-order': 'طلب أونلاين', 'd-reserve': 'حجز طاولات', 'd-gallery-food': 'معرض صور الأطباق', 'd-delivery': 'مناطق التوصيل' },
+  'عيادة':  { 'd-appointment': 'حجز مواعيد أونلاين', 'd-doctors': 'تعريف بالأطباء', 'd-services-list': 'قائمة الخدمات والأسعار', 'd-emergency': 'رقم طوارئ بارز' },
+  'صالون':  { 'd-salon-booking': 'حجز مواعيد', 'd-price-list': 'قائمة أسعار', 'd-before-after': 'معرض قبل/بعد', 'd-team-salon': 'تعريف بالفريق' },
+  'متجر':   { 'd-cod': 'الدفع عند الاستلام', 'd-cart': 'سلة شراء وتتبع طلبات', 'd-stock': 'إدارة المخزون' },
+  'عقارات': { 'd-listings': 'قائمة عقارات', 'd-map': 'خريطة المواقع', 'd-filter': 'فلترة متقدمة' },
+  'شركة':   { 'd-about': 'صفحة من نحن', 'd-services-corp': 'صفحة خدمات/مشاريع', 'd-clients': 'شعارات عملاء', 'd-contact-form': 'نموذج تواصل' },
+  'شخصي':   { 'd-cv': 'سيرة ذاتية قابلة للتحميل', 'd-portfolio': 'معرض أعمال', 'd-blog-personal': 'مدونة شخصية', 'd-social': 'روابط اجتماعية' },
+  'تعليم':  { 'd-courses': 'قائمة دورات', 'd-enroll': 'تسجيل أونلاين', 'd-instructors': 'تعريف بالمدرّسين' }
+};
+
+function updateDynamicFields() {
+  const selected = document.getElementById('f-activity').value;
+  ACTIVITIES.forEach(act => {
+    const el = document.getElementById('dyn-' + act);
+    if (el) el.classList.toggle('show', act === selected);
+  });
+}
+
+function getCheckedFeatures(activity) {
+  const map = DYNAMIC_FIELDS[activity];
+  if (!map) return [];
+  return Object.keys(map)
+    .filter(id => {
+      const el = document.getElementById(id);
+      return el && el.checked;
+    })
+    .map(id => map[id]);
+}
+
+function getFormData() {
+  const activity = document.getElementById('f-activity').value;
+  const productCountEl = document.getElementById('d-product-count');
+  return {
+    name:     document.getElementById('f-name').value.trim(),
+    phone:    document.getElementById('f-phone').value.trim(),
+    email:    document.getElementById('f-email').value.trim(),
+    activity: activity,
+    type:     document.getElementById('f-type').value,
+    budget:   document.getElementById('f-budget').value,
+    time:     document.getElementById('f-time').value,
+    desc:     document.getElementById('f-desc').value.trim(),
+    features: getCheckedFeatures(activity),
+    productCount: (activity === 'متجر' && productCountEl) ? productCountEl.value.trim() : ''
+  };
+}
+
+function buildMessage(d) {
+  let msg = `*طلب موقع جديد — Crevo*\n\n` +
+    `👤 الاسم: ${d.name || '—'}\n` +
+    `📞 الهاتف: ${d.phone || '—'}\n` +
+    `📧 البريد: ${d.email || '—'}\n` +
+    `🏷 مجال النشاط: ${d.activity || '—'}\n` +
+    `🌐 نوع الموقع: ${d.type || '—'}\n` +
+    `💰 الميزانية: ${d.budget || '—'}\n` +
+    `⏱ المدة: ${d.time || '—'}\n`;
+
+  if (d.features && d.features.length) {
+    msg += `\n✅ مميزات مطلوبة (${d.activity}):\n` + d.features.map(f => `• ${f}`).join('\n') + `\n`;
+  }
+  if (d.productCount) {
+    msg += `📦 عدد المنتجات: ${d.productCount}\n`;
+  }
+
+  msg += `\n📝 تفاصيل إضافية:\n${d.desc || '—'}`;
+  return msg;
+}
+
+function sendWhatsApp() {
+  const d = getFormData();
+  if (!d.name && !d.desc) { showToast('⚠ يرجى ملء الاسم والوصف على الأقل'); return; }
+  const msg = encodeURIComponent(buildMessage(d));
+  window.open(`https://wa.me/${WA_NUMBER}?text=${msg}`, '_blank');
+  showToast('✓ جاري فتح واتساب…');
+}
+
+function sendGmail() {
+  const d = getFormData();
+  if (!d.name && !d.desc) { showToast('⚠ يرجى ملء الاسم والوصف على الأقل'); return; }
+  const subject = encodeURIComponent(`طلب موقع جديد من ${d.name || 'عميل'} — Crevo`);
+  const body = encodeURIComponent(buildMessage(d).replace(/\*/g, ''));
+  window.open(`https://mail.google.com/mail/?view=cm&to=${GM_EMAIL}&su=${subject}&body=${body}`, '_blank');
+  showToast('✓ جاري فتح Gmail…');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function buildQR(value) {
+  const container = document.getElementById('qrcode');
+  container.innerHTML = '';
+  new QRCode(container, {
+    text: value,
+    width: 180, height: 180,
+    colorDark: '#0a0a0f',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+function switchQR(type, btn) {
+  currentQR = type;
+  document.querySelectorAll('.qr-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (type === 'wa') buildQR(`https://wa.me/${WA_NUMBER}`);
+  else buildQR(`mailto:${GM_EMAIL}`);
+}
+
+function downloadQR() {
+  setTimeout(() => {
+    const canvas = document.querySelector('#qrcode canvas');
+    if (!canvas) { showToast('⚠ حاول مرة أخرى'); return; }
+    const link = document.createElement('a');
+    link.download = `crevo-qr-${currentQR}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('✓ تم تحميل كود QR');
+  }, 100);
+}
+
+buildQR(`https://wa.me/${WA_NUMBER}`);
+</script>
+</body>
+</html>
